@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
+const {prepareSystem, checkSpacing} = require('../../skills/guitar-tab-to-gp/scripts/print_layout.cjs');
 const resolve = name => require.resolve(name, {paths: [path.join(root, 'work/gp-tools'), root]});
 const at = require(resolve('@coderline/alphatab'));
 const {Resvg} = require(resolve('@resvg/resvg-js'));
@@ -28,7 +29,7 @@ Object.assign(settings.display, {
     lastNotationStaffPaddingBottom: 4, notationStaffPaddingTop: 10,
     notationStaffPaddingBottom: 10, systemPaddingTop: 7, systemPaddingBottom: 8
 });
-const bytes = fs.readFileSync(path.join(__dirname, 'week_09 final.gp'));
+const bytes = fs.readFileSync(process.argv[3] || path.join(__dirname, 'week_09 final.gp'));
 const score = at.importer.ScoreLoader.loadScoreFromBytes(bytes, settings);
 const bars = score.tracks[0].staves[0].bars;
 assert.equal(bars.length, 28);
@@ -70,18 +71,7 @@ renderer.partialRenderFinished.on(event => {
         .replaceAll('font:14px Arial, sans-serif;', 'font-family:Arial; font-size:18px;')
         .replaceAll('font:italic 12px Georgia, serif;', 'font-family:Times New Roman; font-size:17px; font-style:italic;');
 
-    // Move only the TAB augmentation dot immediately followed by its fret.
-    // Keep the upper staff dot and all GPIF durations unchanged.
-    let moved = 0;
-    const dot = /<g transform="translate\(([\d.]+) ([\d.]+)\)"[^>]+><text style="stroke:none">&#57831;<\/text><\/g><text x="[\d.]+" y="([\d.]+)" [^>]+dominant-baseline: middle'>\d+<\/text>/g;
-    svg = svg.replace(dot, (match, x, y, fretY) => {
-        moved++;
-        return match.replace('translate(' + x + ' ' + y + ')',
-            'translate(' + (Number(x) + 0.5) + ' ' + (Number(fretY) - 6.5) + ')');
-    });
-    assert.equal(moved, beats.filter(b => b.dots === 1).length);
-    assert.equal((svg.match(/&#57831;/g) || []).length, moved * 2);
-    assert.equal((svg.match(/&#58598;/g) || []).length, beats.filter(b => b.isRest).length * 2);
+    svg = prepareSystem(svg, beats);
     svg = svg.replace('width="2440px"', 'width="1970px"')
         .replace(/(<svg[^>]+>)/, '$1<g transform="scale(' + scaleX + ' 1)">').replace('</svg>', '</g></svg>');
     const image = new Resvg(svg, {
@@ -93,11 +83,7 @@ renderer.partialRenderFinished.on(event => {
 renderer.renderScore(score, [0]);
 assert.equal(systems.length, 7);
 const center = beat => renderer.boundsLookup.findBeat(beat).onNotesX * scaleX;
-for (const bar of bars.slice(20, 28)) {
-    const xs = bar.voices[0].beats.map(center);
-    const gaps = xs.slice(1).map((x, i) => x - xs[i]);
-    assert(Math.max(...gaps) - Math.min(...gaps) < 0.01, 'Uneven sixteenth-note spacing');
-}
+for (const bar of bars) checkSpacing(bar.voices[0].beats, center);
 for (const index of systems) {
     const positions = beatsAt(index).map(b => [center(b), fingers.get(b) ?? -1]);
     fs.writeFileSync(path.join(out, 'xy_' + index + '.json'), JSON.stringify(positions));

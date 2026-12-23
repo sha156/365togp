@@ -1,9 +1,9 @@
 """Build the two-page Chinese practice sheet from the final native score on Windows."""
 
+import argparse
 import csv
 import json
 import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -157,15 +157,18 @@ def draw(here, out):
 
 
 if __name__ == "__main__":
-    dest = (
-        Path(sys.argv[1])
-        if len(sys.argv) > 1
-        else example.parents[1] / "output/week09_practice.pdf"
-    )
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dest", nargs="?", type=Path, default=example.parents[1] / "output/week09_practice.pdf")
+    parser.add_argument("--score", type=Path, default=example / "week_09 final.gp",
+                        help="Native Week 9 score to render with the reviewed Week 9 labels and fingerings")
+    args = parser.parse_args()
+    dest = args.dest
     if dest.suffix.lower() != ".pdf":
         raise ValueError("Expected a PDF output path")
+    if args.score.suffix.lower() != ".gp" or not args.score.is_file():
+        parser.error("Expected an existing Week 9 .gp score")
     dest.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as tmp:
-        subprocess.run(["node", str(example / "print_systems.cjs"), tmp], check=True)
+        subprocess.run(["node", str(example / "print_systems.cjs"), tmp, str(args.score)], check=True)
         draw(Path(tmp), dest)
     print(dest)

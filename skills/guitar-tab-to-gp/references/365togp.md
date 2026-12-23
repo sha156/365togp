@@ -42,14 +42,21 @@ The tests check distributed scores and fresh GP5 builds. Compare the fresh nativ
 
 ## Week 9 layout checks
 
-The exercise preset uses A4 landscape with proportional rhythm spacing. In Guitar Pro 8 check bars 22 and 24 for an eighth rest on both staves. Inspect the sixteenths across each of bars 21–24. In bars 26 and 28 the last fret is a dotted eighth. The tested editor places that TAB dot at the rhythm beam. The separate A4 portrait sheet moves the existing dot beside the fret.
+Apply the [layout review](layout-audit.md) to every chapter. The Week 9 exercise preset uses A4 landscape, 8 mm vertical margins, `Global/spaceSizeMM=1`, `Global/rhythmPower=1`, `Global/stretchFactor=1.65`, `System/SpacingBetweenSystems=4` and `System/sameSizeForAllBars=true`. Under `TablatureNotation`, enable both `forceRhythmicBand` and `displayBeamsOnRestInTablature`. These are starting settings for this type of exercise.
 
-To rebuild that sheet from the distributed native score on Windows, use Microsoft YaHei, Arial and Times New Roman. Install the print dependencies alongside the export dependencies.
+| Week 9 regression | What to inspect |
+| --- | --- |
+| Bars 22 and 24, slot 15 | One eighth rest per bar at the same position on the standard staff and TAB. |
+| Bars 13–24 | Follow the 42 hammer-ons, pull-offs and slides. In the tested Guitar Pro 8 view the Friday sixteenth stems were 30–32 pixels apart at 100% zoom. Measure again when the view changes. |
+| Bars 17–20, 26 and 28, slot 14 | Six dotted eighths on frets 10, 10, 8, 9, 8 and 10. The tested Guitar Pro 8 settings put TAB dots by the beam. The A4 portrait print view puts them beside their frets. Preserve all six staff dots. |
+
+To check the fresh Week 9 export from the preceding commands on Windows, use Microsoft YaHei, Arial and Times New Roman. Install the print dependencies alongside the export dependencies. The Node tests exercise the distributed fixture. Pass `--score` to check the new candidate in the actual print template.
 
 ```powershell
 & $py -m pip install pillow reportlab
 npm.cmd install --prefix work/gp-tools --ignore-scripts --no-audit --no-fund @coderline/alphatab@1.9.0 fflate@0.8.2 @resvg/resvg-js@2.6.2
-& $py examples/week09/practice.py work/skill-check/practice.pdf
+node --test tests/print_layout.test.cjs
+& $py examples/week09/practice.py "$out/practice.pdf" --score "$out/week_09 final.gp"
 ```
 
-`examples/week09/print_systems.cjs` checks the rest and dot glyph counts on both staves and the gaps between successive attacks in the last eight bars. Its SVG matching is specific to the pinned renderer and this monophonic example. Inspect both rendered pages. For a different chapter, adapt the page template, technique checks and spacing assertions to that chapter's rhythms.
+`examples/week09/print_systems.cjs` uses the bundled print helper to check both staves by onset and compare spacing in all 28 bars. Omitting `--score` renders the distributed Week 9 file. The headings, annotations and reviewed fingering table are specific to Week 9. Inspect both rendered pages. For a different chapter, derive the bar and symbol list from its own source. Adapt the page template and test unfamiliar techniques before scaling up.

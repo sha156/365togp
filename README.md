@@ -25,7 +25,7 @@
 
 ## 用技能转换其他章节
 
-[转谱技能](skills/guitar-tab-to-gp/SKILL.md)包含原页提取、逐小节复读、可选音频复核、原生 GP 导出和版面检查。[项目操作指南](skills/guitar-tab-to-gp/references/365togp.md)列出了已验证的命令与参数。可将技能目录复制到个人 Codex 技能目录，在新会话中调用。
+[转谱技能](skills/guitar-tab-to-gp/SKILL.md)要求每写完一小节就回到原页独立复读，记录差异。跨小节的连奏要等读到目标音后再核对两端。导出后通读整份乐谱，逐行检查[休止符、间距和附点](skills/guitar-tab-to-gp/references/layout-audit.md)，最后逐项核实复查记录。可选的录音复听安排在两次读谱之后。[项目操作指南](skills/guitar-tab-to-gp/references/365togp.md)列出了命令与参数。可将技能目录复制到个人 Codex 技能目录，在新会话中调用。
 
 ```powershell
 $skills = Join-Path $HOME '.codex/skills'
