@@ -42,12 +42,14 @@ The tests check distributed scores and fresh GP5 builds. Compare the fresh nativ
 
 ## Week 9 layout checks
 
-Apply the [layout review](layout-audit.md) to every chapter. The Week 9 exercise preset uses A4 landscape, 8 mm vertical margins, `Global/spaceSizeMM=1`, `Global/rhythmPower=1`, `Global/stretchFactor=1.65`, `System/SpacingBetweenSystems=4` and `System/sameSizeForAllBars=true`. Under `TablatureNotation`, enable both `forceRhythmicBand` and `displayBeamsOnRestInTablature`. These are starting settings for this type of exercise.
+Apply the [layout review](layout-audit.md) to every chapter. Keep A4 portrait (210 × 297 mm, `PageSetup/pageOrientation=0`). Week 9 uses 12 mm top and bottom margins, `Global/spaceSizeMM=1.08`, `Global/rhythmPower=1`, `Global/stretchFactor=1.65`, `System/SpacingBetweenSystems=17` and `System/sameSizeForAllBars=true`. Under `TablatureNotation`, enable both `forceRhythmicBand` and `displayBeamsOnRestInTablature`. Recheck each new chapter in the editor before adopting its spacing.
 
 | Week 9 regression | What to inspect |
 | --- | --- |
 | Bars 22 and 24, slot 15 | One eighth rest per bar at the same position on the standard staff and TAB. |
-| Bars 13–24 | Follow the 42 hammer-ons, pull-offs and slides. In the tested Guitar Pro 8 view the Friday sixteenth stems were 30–32 pixels apart at 100% zoom. Measure again when the view changes. |
+| Bars 13–24 | Follow the 42 hammer-ons, pull-offs and slides. Guitar Pro 8 can adjust gaps near accidentals and two-digit frets. Check for crowding and verify even intervals separately in print. |
+| Bars 1–28 | Four exercises on page 1 through Wednesday and three on page 2 through Saturday. Each exercise occupies one four-bar system. |
+| Bars 25–28 | [Compare Saturday with Friday](layout-audit.md#check-the-last-system-in-the-editor) on both staves. In the fingered score all four staves matched at 100% and 115% zoom in Guitar Pro 8. Use relative alignment on a new screen. |
 | Bars 17–20, 26 and 28, slot 14 | Six dotted eighths on frets 10, 10, 8, 9, 8 and 10. The tested Guitar Pro 8 settings put TAB dots by the beam. The A4 portrait print view puts them beside their frets. Preserve all six staff dots. |
 
 To check the fresh Week 9 export from the preceding commands on Windows, use Microsoft YaHei, Arial and Times New Roman. Install the print dependencies alongside the export dependencies. The Node tests exercise the distributed fixture. Pass `--score` to check the new candidate in the actual print template.

@@ -158,17 +158,17 @@ function exerciseLayout(raw) {
         if (type === 2) field.writeFloatBE(value);
         additions.push(Buffer.concat([Buffer.from([key.length]), key, Buffer.from([type]), field]));
     }
-    // Leave enough room for accidentals and two-digit frets without
-    // squeezing neighbouring sixteenths. GP8 uses 1 for landscape.
+    // A4 portrait. GP8 may leave the last system short even with a fixed
+    // bar count. Check the right edge in the editor for each new chapter.
     add('PageSetup/pagePortraitWidth', 2, 210);
     add('PageSetup/pagePortraitHeight', 2, 297);
-    add('PageSetup/pageOrientation', 1, 1);
-    add('PageSetup/pageTopMargin', 2, 8);
-    add('PageSetup/pageBottomMargin', 2, 8);
-    add('Global/spaceSizeMM', 2, 1);
+    add('PageSetup/pageOrientation', 1, 0);
+    add('PageSetup/pageTopMargin', 2, 12);
+    add('PageSetup/pageBottomMargin', 2, 12);
+    add('Global/spaceSizeMM', 2, 1.08);
     add('Global/rhythmPower', 2, 1);
     add('Global/stretchFactor', 2, 1.65);
-    add('System/SpacingBetweenSystems', 2, 4);
+    add('System/SpacingBetweenSystems', 2, 17);
     add('System/sameSizeForAllBars', 0, true);
     add('TablatureNotation/forceRhythmicBand', 0, true);
     add('TablatureNotation/displayBeamsOnRestInTablature', 0, true);

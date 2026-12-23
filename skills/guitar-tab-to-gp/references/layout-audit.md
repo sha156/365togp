@@ -10,6 +10,21 @@ Start with the original page and the two readings reconciled for each bar. List 
 
 Record the editor/version and zoom or print renderer and scale. For each view, record the bars and actual outcome of each check, including any missing view or limitation. An alternate renderer cannot certify the native editor. A symbol count alone cannot establish placement. For corrections compare source, previous and corrected crops at a common scale. Recheck the entire affected line after reflow.
 
+## Check the last system in the editor
+
+Open the saved file in page view. For this book, keep A4 portrait and check the page breaks against the requested grouping. Compare the last exercise with a full-width exercise that uses the same margins and indentation. Inspect both left edges and both final barlines. The editor can leave a short last line even with four bars per line and equal bar sizing enabled.
+
+Capture the two complete systems together on a light page at one zoom. Confirm visually that the reference reaches the intended right margin. Use [check_system_width.py](../scripts/check_system_width.py) with Pillow to measure the four staves. This example uses the Week 9 screenshot in the project checkout.
+
+```powershell
+& $py -m pip install pillow
+& $py "$skill/scripts/check_system_width.py" docs/images/week09-gp8.png --page 18 1803 --staff 230 285 --staff 370 453 --staff 798 851 --staff 918 1004
+```
+
+- Choose fresh pixel coordinates for each screenshot. Use `--page LEFT RIGHT` inside the paper with clear space on both sides of the music. Give four separate `--staff TOP BOTTOM` ranges in order, reference notation, reference TAB, final notation and final TAB. Right and bottom bounds are exclusive. Include every staff line and exclude beams outside the staff.
+- The helper expects 5, 6, 5 and 6 long lines. It compares their median edges across the four staves with a 3 px tolerance. It cannot detect two equally short systems or verify the notes, spacing or print layout. If line detection fails, check the screenshot and ranges before judging the layout.
+- Record the file, zoom, page grouping and measured edges. If a line falls short, adjust staff size and spacing within the chosen paper size, reopen the score and repeat the checks on both pages. Preserve the written measures, rests and timing. Check the print view independently.
+
 ## Reuse the print checks
 
 The bundled [print_layout.cjs](../scripts/print_layout.cjs) is a CommonJS helper for the alphaTab 1.9.0 SVG renderer. It expects one system at a time with a monophonic guitar part, standard notation above rhythmic TAB, and the font sizing used in the [project example](365togp.md#week-9-layout-checks).

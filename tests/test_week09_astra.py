@@ -99,9 +99,17 @@ def test_native_score(filename, fingered):
         style = archive.read("Content/BinaryStylesheet")
         for name in ("forceRhythmicBand", "displayBeamsOnRestInTablature"):
             assert b"TablatureNotation/" + name.encode() + b"\x00\x01" in style
-        assert b"PageSetup/pageOrientation\x01" + struct.pack(">i", 1) in style
-        assert b"Global/rhythmPower\x02" + struct.pack(">f", 1) in style
-        assert b"Global/spaceSizeMM\x02" + struct.pack(">f", 1) in style
+        # These are the settings checked in GP8. Bar counts alone cannot
+        # guarantee that the editor fills the last line.
+        assert b"PageSetup/pageOrientation\x01" + struct.pack(">i", 0) in style
+        assert b"System/sameSizeForAllBars\x00\x01" in style
+        for field, value in {
+            "PageSetup/pagePortraitWidth": 210, "PageSetup/pagePortraitHeight": 297,
+            "PageSetup/pageTopMargin": 12, "PageSetup/pageBottomMargin": 12,
+            "Global/rhythmPower": 1, "Global/spaceSizeMM": 1.08,
+            "Global/stretchFactor": 1.65, "System/SpacingBetweenSystems": 17,
+        }.items():
+            assert field.encode() + b"\x02" + struct.pack(">f", value) in style, field
         score = ET.fromstring(archive.read("Content/score.gpif"))
 
     labels = json.loads((EXAMPLE / "zh-CN.json").read_text(encoding="utf-8"))
