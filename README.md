@@ -1,85 +1,69 @@
-# 365togp（已放弃 / 归档）
+# 365togp · 电吉他六线谱转 Guitar Pro
 
-> **项目状态：已放弃（2026-07-09）。** 本 README 作为复盘留存：记录做成了什么、卡在哪、
-> 为什么最终判断"扫描吉他谱全自动转 GP"这条路在本书上不划算。代码可跑、5 段成品可用，
-> 但达不到"零静默错误 + 全自动"的初衷，故封存。
+**[第9周最终版 · 含指法](examples/week09/week_09%20final.gp)**　[两页打印谱](examples/week09/week09_practice.pdf)　[无指法版](examples/week09/week09_astra.gp)　[逐音核对表](examples/week09/printed_tab.csv)　[复核报告](docs/astra-retry-report.md)
 
-把宫胁俊郎《365日！电吉他手的养成计划》的扫描谱页，转成可导入 Guitar Pro / TuxGuitar
-播放练习的 `.gp5`。以第 9 周（拨片跨弦，7 段）为试点。
+第 9 周练习拨片跨弦。打开 `week_09 final.gp` 即可编辑、变速和分段练习。全谱共 7 条乐句，每条 4 小节，使用标准调弦。每日必弹的速度为每分钟 120 拍，周一到周六为 100 拍。周日是技巧说明。
 
----
+| 练习 | 全谱小节 | 核对重点 |
+| --- | --- | --- |
+| 每日必弹 | 1–4 | 低音固定在⑥弦，高音在⑤、④、③弦之间切换 |
+| 周一、周二 | 5–12 | 依次跨越②弦和③弦，留意换把位置 |
+| 周三 | 13–16 | 滑弦和勾弦，最后一个音持续八分音符的时值 |
+| 周四 | 17–20 | 第 2、4 小节换弦，每小节末尾都有附点 |
+| 周五 | 21–24 | 第 22、24 小节末尾各有一个八分休止符 |
+| 周六 | 25–28 | 每个九和弦占两小节，第 26、28 小节末音都是附点八分音符 |
 
-## 原图 vs 转谱对比
+**看谱时请留意附点的位置。** Guitar Pro 8 横向分两页显示，周五的休止符在五线谱和六线谱上同时可见。周六的六线谱附点显示在符杠旁。打印谱按原书习惯把附点放在品位数字右侧，下方另列左手指法。两种排版的时值相同。
 
-**成功例 —— 每日必弹（32/32 全对）**
+## 从旧版到新版
 
-![每日必弹对比](docs/images/compare_success.png)
+周五第 3 小节的第 1、5、8 个音都在第 4 品，旧版误读成了第 14 品。周六第 3 小节的后五个音也曾被识别成休止符。下图左列是原书局部，中列是旧版，右列是本次转谱。点击可放大。
 
-上为原始扫描谱，下为确定性 CV（NCC 模板匹配）识读结果。绿标=高置信、红标=低分/存疑。
-这段弦位零错、品位零错、零低分——高清源 + 重建模板库后，简单段落已能全自动读准。
+[![原书截图、旧版转谱和 Astra 新版的四处局部对照](docs/images/week09-comparison.png)](docs/images/week09-comparison.png)
 
-**失败例 —— 周五「超刺激的跨弦演奏」**
+根据原书逐小节记录落音位置、弦位、品位和时值，再从保存的谱文件逐项读回。28 小节共有 **391 个音和 2 个休止符**，均与核对表一致。最终版含 351 处左手指法、349 次拨弦方向和 42 处连奏技巧。其中 30 次拨弦方向按周六的 *simile* 延续。周一第 3 小节第 3 个音在录音中仍难以单独辨认，按印刷谱保留③弦第 16 品。
 
-![周五对比](docs/images/compare_problem.png)
+## 用技能转换其他章节
 
-密集 16 分 + 连奏（h.=击弦 p.=勾弦 s.=滑弦）+ 分解和弦。音高大体可读，但**弦位**（跳弦段
-读谱器会 ±1 漂移）和**节奏**（时值分组）无法可靠自动化——这类段落每个音都得人工核，
-自动化的意义就没了。
+[转谱技能](skills/guitar-tab-to-gp/SKILL.md)包含原页提取、逐小节复读、可选音频复核、原生 GP 导出和版面检查。[项目操作指南](skills/guitar-tab-to-gp/references/365togp.md)列出了已验证的命令与参数。可将技能目录复制到个人 Codex 技能目录，在新会话中调用。
 
----
-
-## 做成了什么（有效成果）
-
-- **高清源迁移**：新扫描 PDF 内嵌图是真 300dpi（2544×3508），旧版仅 ~150dpi。渲染 DPI 定为
-  **470**，使页宽与旧管线一致、坐标魔数 1:1 复用，同时字形细节翻倍。这一步把简单段的识读
-  准确率直接抬上去（每日 71.9%→100%、周一 53%→96.7%、周二 68%→100%）。
-- **模板库重建**（检测器锚定挖掘 + 互相关一致性择优去噪，覆盖品位 5–17）。
-- **确定性识读 + 机械对账**（`tab_reader` + `reconcile`），坚持"零静默错误"：低置信/冲突一律
-  标红进复核清单，不臆测。
-- **成品**：`output/week09_verified.gp5`（每日~周四 5 段，可用）、`output/week09_full7.gp5`
-  （7 段，周五/周六为草稿）。28 个回归测试全绿。
-
-## 为什么放弃（撞到的墙）
-
-1. **跳弦段弦位天然歧义**。本周是"跨弦(string-skip)"技法，"跨越X弦"=跳过X弦。密集连奏里
-   数字被符杠/连音弧线干扰，印在两条弦线之间，读谱器在弦5/弦6 间 18:14 分裂，谁都对不齐。
-   （连带发现原 GT 把周四下声部误标弦5，实为弦6——**连真值本身都不可靠**。）
-2. **音频裁决失效**。想用示范音频定弦位：弦5/弦6 差纯四度、本该能分，但①失真吉他泛音铺满
-   所有音级、②连奏无独立起音没法对齐。装了 demucs 分离吉他声部、跑 basic-pitch，三种声部
-   投票仍是平局（13:13 / 14:13 / 13:12）。**音频这条退路也断了**。
-3. **密集段节奏无法可靠自动化**。16 分三连群 + 8 分 + 休止 + 分解和弦的组合，靠间距启发式
-   会造出错节奏（=假数据），只能逐小节人工读符杠。
-4. **结论**：对这本书，OMR 全自动只在简单段成立；难段（周五/周六及跳弦段的弦位）每音都需
-   人工复核，自动化省不下人力，ROI 为负。**商业方案 Soundslice** 仍是这类需求唯一对口工具。
-
-## 如果要重启，需要的不是更努力
-
-- 弦位歧义：需要**逐音人工裁定**或更高质量的原谱（非扫描件）。
-- 音频路线：换 **Moises**（moises.ai，带扒谱/变速）或 Logic Stem Splitter 或许能改善分离，
-  但失真+连奏的根本问题仍在。
-- 节奏：需要真正的符杠/时值解析器（本项目未实现），或直接人工转写难段。
-
----
-
-## 管线与代码（供参考）
-
-```
-render(470dpi) → segment → tab_reader(NCC识读) → reconcile(对账) → build_gp5 → verify
+```powershell
+$skills = Join-Path $HOME '.codex/skills'
+New-Item -ItemType Directory -Force -Path $skills | Out-Null
+Copy-Item -Recurse -Force .\skills\guitar-tab-to-gp -Destination $skills
 ```
 
-| 模块 | 作用 |
-|------|------|
-| `src/render.py` | PDF 页 → PNG（`--dpi 470`） |
-| `src/segment.py` | 整页 → 每条乐句系统块切图 |
-| `src/tab_reader.py` | NCC 模板匹配识读 → (弦,品,x,置信度) |
-| `src/reconcile.py` | 识读结果 × GT JSON 机械对账，出复核清单 |
-| `src/build_gp5.py` | 乐句 JSON → `.gp5`（PyGuitarPro，cp936 编码） |
-| `src/verify.py` | `.gp5` → ASCII TAB 回读校验 |
-| `src/tabcheck.py` | 乐理弦位校验（音域/调性/大跳） |
-| `work/*.py` | 一次性脚本：模板挖掘、音频裁决、demucs 分离等（不入库） |
+> 使用 `$guitar-tab-to-gp`，只读我指定的 PDF。先建立全书页码与乐句索引，挑一条密集乐句和一种新技巧做样张。确认后按周转换，保留中文标题，每周交付一份 `week_NN final.gp`、核对记录和待确认位置。
 
-复盘细节见 [`docs/accuracy-plan-v2.md`](docs/accuracy-plan-v2.md)。
+本次只核对了第 9 周。其他 51 周尚未验证。遇到多声部、不同调弦、推弦或新节奏型，需要先检查数据结构和导出器能否保留这些信息。
 
-## License
+## 本地重建第 9 周
 
-MIT
+以下命令从仓库根目录运行，使用 Windows PowerShell、Python 3.11 和 Node.js。重建示例只需要仓库内的核对表和标题文件。已有虚拟环境时可跳过第一行。
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $py -m pip install PyGuitarPro==0.11 "pytest>=8"
+npm.cmd install --prefix work/gp-tools --ignore-scripts --no-audit --no-fund @coderline/alphatab@1.9.0 fflate@0.8.2
+$wk = 'examples/week09'
+$out = 'work/rebuilt'
+$export = 'skills/guitar-tab-to-gp/scripts/to_gp.cjs'
+& $py "$wk/build.py" --out $out
+node $export "$out/week09_fingered.gp5" "$out/week_09 final.gp" 4 --exercise "$wk/zh-CN.json"
+node $export "$out/week09_astra.gp5" "$out/week09_astra.gp" 4 --exercise "$wk/zh-CN.json"
+& $py -m pytest -q tests/test_week09_astra.py
+Get-FileHash -LiteralPath "$out/week_09 final.gp", "$wk/week_09 final.gp"
+```
+
+[示例构建脚本](examples/week09/build.py)先生成使用 ASCII 标题的 GP5 中间文件，避免不同系统对中文编码的解释不一致。[导出脚本](skills/guitar-tab-to-gp/scripts/to_gp.cjs)再将[中文标题](examples/week09/zh-CN.json)写入原生 `.gp` 压缩包中的 GPIF。[测试](tests/test_week09_astra.py)按播放顺序读取两种格式。[打印脚本](examples/week09/practice.py)的依赖与命令见项目操作指南。
+
+## 从原书开始
+
+本次使用的 2011 年扫描版中，印刷页 22、23 对应从零开始计数的 PDF 索引 28、29。其他版本要重新定位。先用 `& $py -m pip install -r requirements.txt` 安装扫描处理依赖。
+
+- [渲染页面](src/render.py)和[切分谱行](src/segment.py)生成高清局部图。
+- [数字识别](src/tab_reader.py)和[差异核对](src/reconcile.py)辅助查错。密集连线、两位数和跨弦仍需对照原页复查。
+- [乐句校验](src/phrase_schema.py)、[乐理检查](src/tabcheck.py)和[GP5 写入](src/build_gp5.py)处理已复核的数据。
+
+原书整页、录音和工作缓存保留在本地。项目沿用原仓库 README 中的 MIT 代码许可声明。原书、示例乐句及局部截图的权利归相应权利人所有。

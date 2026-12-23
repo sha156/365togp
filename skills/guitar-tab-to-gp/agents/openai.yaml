@@ -1,0 +1,4 @@
+interface:
+  display_name: "Guitar Tab to Guitar Pro"
+  short_description: "Transcribe scanned guitar exercises and verify GP scores"
+  default_prompt: "Use $guitar-tab-to-gp to convert the selected exercises into verified Guitar Pro files."

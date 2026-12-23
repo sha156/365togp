@@ -1,5 +1,6 @@
 # 源书 PDF（版权物，不入库）
 *.pdf
+!examples/week09/week09_practice.pdf
 
 # 中间产物大图与输出
 work/
